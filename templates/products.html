@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>All Products</h2>
+
+<div class="product-grid">
+    {% include "store/_product_card.html" with products=products %}
+</div>
+{% endblock %}

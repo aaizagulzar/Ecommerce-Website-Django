@@ -1,0 +1,323 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<style>
+  /* Wrapper for scroll area */
+  .category-section {
+    position: relative;
+    padding: 15px 0;
+  }
+
+  /* Scrollable category container */
+  .category-scroll {
+    display: flex;
+    overflow-x: auto;
+    gap: 20px;
+    scroll-behavior: smooth;
+    padding: 10px;
+    scrollbar-width: none; /* Hide scrollbar in Firefox */
+  }
+  .category-scroll::-webkit-scrollbar {
+    display: none; /* Hide scrollbar in Chrome */
+  }
+
+  /* Category Card */
+  .category-card {
+    flex: 0 0 auto;
+    text-align: center;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease;
+  }
+  .category-card img {
+    width: 150px;
+    height: 150px;
+    object-fit: cover;
+  }
+  .category-card:hover {
+    transform: translateY(-5px);
+  }
+  .category-card h5 {
+    margin: 10px 0;
+    font-size: 1rem;
+  }
+
+  /* Navigation Arrows */
+  .scroll-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: #fff;
+    border: none;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    cursor: pointer;
+    padding: 10px;
+    border-radius: 50%;
+    z-index: 2;
+  }
+  .scroll-btn:hover {
+    background: #f0f0f0;
+  }
+  .scroll-left {
+    left: 5px;
+  }
+  .scroll-right {
+    right: 5px;
+  }
+
+  .faq-container {
+            max-width: 900px;
+            margin: auto;
+            padding: 40px 20px;
+        }
+        .faq-item {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .social-icons a {
+            color: white;
+            background-color: rgb(12, 12, 12);
+            width: 40px;
+            height: 40px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            margin: 0 5px;
+            transition: 0.3s;
+        }
+        .social-icons a:hover {
+            background-color: darkgreen;
+        }
+</style>
+
+<div class="banner">
+    <!-- Left side: text + button -->
+    <div class="banner-left">
+        <h1>Presenting You the Best Quality Products</h1>
+       <a href="{% url 'products' %}" class="btn-explore">Explore Products</a>
+    </div>
+
+    <!-- Right side: image -->
+    <div class="banner-right">
+        <img src="{% static 'images/bigpic.jpg' %}" alt="Banner Image">
+    </div>
+</div>
+
+
+<hr>
+{% if limited_offer %}
+<div class="container my-5 p-5 text-center rounded shadow" style="background-color:rgb(65, 102, 96)">
+  <h2>Limited Time Offer!</h2>
+  <h4>{{ limited_offer.name }} - Now only ${{ limited_offer.price }}</h4>
+  <p class="mb-3">Discount: {{ limited_offer.discount }}%</p>
+{% for product in products %}
+    {% if product.id %}
+        <a href="{% url 'product_detail' product.id %}" style="color: #080808; text-decoration: solid;">{{ product.name }}</a>
+    {% else %}
+        <span>{{ product.name }}</span>
+    {% endif %}
+{% endfor %}
+</div>
+{% endif %}
+ 
+<hr>
+<!-- Latest Products Section -->
+<section class="my-5" >
+  <h2 class="mb-4" style="text-align: center;"> Latest Products</h2>
+  <div class="row">
+    {% for product in latest_products %}
+      <div class="col-md-3 mb-4">
+        <div class="card h-100 shadow-sm">
+          <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}">
+          <div class="card-body">
+            <h5 class="card-title">{{ product.name }}</h5>
+            <p class="card-text">${{ product.price }}</p>
+            <a href="{% url 'product_detail' product.id %}" class="btn btn-primary btn-sm" style="background-color: #055b4a;">View</a>
+            <a href="{% url 'cart_add' product.id %}" class="btn btn-success btn-sm" style="background-color: #055b4a;">Add to Cart</a>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <p>No products have been added yet.</p>
+    {% endfor %}
+  </div>
+</section>
+
+<hr>
+<h2 class="mb-4" style="text-align: center;">Shop by Category</h2>
+
+<div class="category-section">
+  <button class="scroll-btn scroll-left">&#10094;</button>
+  <div class="category-scroll" id="categoryScroll">
+    {% for category in categories %}
+      <a style="text-decoration: solid;" href="{% url 'products_by_category' category.slug %}" class="category-card">
+        <img src="{{ category.image.url }}" alt="{{ category.name }}">
+        <h5 style= "color: #080808;">{{ category.name }}</h5>
+      </a>
+    {% endfor %}
+  </div>
+  <button class="scroll-btn scroll-right">&#10095;</button>
+</div>
+<hr>
+<div class="container my-5">
+  <h2 class="mb-4" style="text-align: center;">Best Selling Products</h2>
+  <div class="row">
+    {% for product in best_selling %}
+    <div class="col-md-3 mb-4">
+      <div class="card h-100">
+        <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}">
+        <div class="card-body">
+          <h5 class="card-title">{{ product.name }}</h5>
+          <p class="card-text">${{ product.price }}</p>
+         <button><a style= "color: #080808; text-decoration: solid;" href="{% url 'product_detail' product.id %}">{{ product.name }}</a>
+</button>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+<hr>
+  <!-- Testimonials Section -->
+<section class="testimonials py-5">
+    <div class="container">
+        <h2 class="text-center mb-4">What Our Customers Say</h2>
+        <div class="row g-4">
+            {% for testimonial in testimonials %}
+            <div class="col-md-4">
+                <div class="testimonial-card p-4 shadow-sm">
+                    <div class="testimonial-content">
+                        <p class="message">"{{ testimonial.message }}"</p>
+                        <div class="testimonial-info mt-3 d-flex align-items-center">
+                            <img src="{{ testimonial.image.url }}" alt="{{ testimonial.name }}" class="testimonial-img me-3">
+                            <div class="name">
+                                <h5 class="mb-0">{{ testimonial.name }}</h5>
+                                <small class="role">{{ testimonial.role }}</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+<hr>
+<section class="newsletter-section" style="background-color: rgb(65, 102, 96)"">
+    <div class="container">
+        <h2>📬 Subscribe to Our Newsletter</h2>
+        <p>Get the latest deals, new arrivals, and exclusive offers straight to your inbox.</p>
+       <form method="post" action="{% url 'newsletter_signup' %}" class="newsletter-form">
+            {% csrf_token %}
+            <input type="email" name="email" placeholder="Enter your email..." required>
+            <button type="submit">Subscribe</button>
+        </form>
+
+        {% for message in messages %}
+            <p class="newsletter-message">{{ message }}</p>
+        {% endfor %}
+    </div>
+</section>
+<hr>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const scrollContainer = document.getElementById('categoryScroll');
+    const scrollLeftBtn = document.querySelector('.scroll-left');
+    const scrollRightBtn = document.querySelector('.scroll-right');
+
+    scrollLeftBtn.addEventListener('click', () => {
+      scrollContainer.scrollBy({ left: -200, behavior: 'smooth' });
+    });
+
+    scrollRightBtn.addEventListener('click', () => {
+      scrollContainer.scrollBy({ left: 200, behavior: 'smooth' });
+    });
+  });
+</script>
+
+
+<!-- Footer -->
+<footer style="background-color: rgb(65, 102, 96); color: #f5f5f5; padding: 40px 0; font-size: 14px; border: 2px solid #f9f9fe;">
+    <div class="container text-center">
+
+        <!-- Contact -->
+        <p class="mb-4">
+            <a href="/contact/" style="color: #f5f5f5; text-decoration: underline; font-size: large;">Questions? Contact us.</a>
+        </p>
+
+        <!-- Footer Links -->
+        <div class="row text-center">
+            <div class="col-6 col-md-3 mb-3">
+                <ul class="list-unstyled">
+                    <li><a href="/faq/" style="color: #f5f5f5; text-decoration: underline;">FAQ</a></li>
+                    <li><a href="/investor-relations/" style="color: #f5f5f5; text-decoration: underline;">Investor Relations</a></li>
+                    <li><a href="/privacy-policy/" style="color: #f5f5f5; text-decoration: underline;">Privacy</a></li>
+                    <li><a href="/speed-test/" style="color: #f5f5f5; text-decoration: underline;">Speed Test</a></li>
+                </ul>
+            </div>
+            <div class="col-6 col-md-3 mb-3">
+                <ul class="list-unstyled">
+                    <li><a href="/help-center/" style="color: #f5f5f5; text-decoration: underline;">Help Center</a></li>
+                    <li><a href="/jobs/" style="color: #f5f5f5; text-decoration: underline;">Jobs</a></li>
+                    <li><a href="/cookie-preferences/" style="color: #f5f5f5; text-decoration: underline;">Cookie Preferences</a></li>
+                    <li><a href="/legal-notices/" style="color: #f5f5f5; text-decoration: underline;">Legal Notices</a></li>
+                </ul>
+            </div>
+            <div class="col-6 col-md-3 mb-3">
+                <ul class="list-unstyled">
+                    <li><a href="/account/" style="color: #f5f5f5; text-decoration: underline;">Account</a></li>
+                    <li><a href="/ways-to-watch/" style="color: #f5f5f5; text-decoration: underline;">Ways to Watch</a></li>
+                    <li><a href="/corporate-information/" style="color: #f5f5f5; text-decoration: underline;">Corporate Information</a></li>
+                    <li><a href="/only-on-ourstore/" style="color: #f5f5f5; text-decoration: underline;">Only on OurStore</a></li>
+                </ul>
+            </div>
+            <div class="col-6 col-md-3 mb-3">
+                <ul class="list-unstyled">
+                    <li><a href="/media-center/" style="color: #f5f5f5; text-decoration: underline;">Media Center</a></li>
+                    <li><a href="/terms-of-use/" style="color: #f5f5f5; text-decoration: underline;">Terms of Use</a></li>
+                    <li><a href="/contact/" style="color: #f5f5f5; text-decoration: underline;">Contact Us</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="faq-container">
+    <h2 class="text-center mb-4">Frequently Asked Questions</h2>
+
+    <div class="row justify-content-center">
+        {% for faq in faqs %}
+        <div class="col-lg-6 col-md-8 col-sm-10">
+            <div class="faq-item">
+                <h5>{{ faq.question }}</h5>
+                <p>{{ faq.answer }}</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Social Icons -->
+    <div class="text-center mt-4 social-icons">
+        <a href="#"><i class="fab fa-facebook-f"></i></a>
+        <a href="#"><i class="fab fa-twitter"></i></a>
+        <a href="#"><i class="fab fa-instagram"></i></a>
+        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+         <p class="mt-4" style="color: #d0d0d0; font-size: 0.85rem;">
+            © {{ current_year }} MyShop. All rights reserved.
+        </p>
+    </div>
+     
+</div>
+
+</footer>
+
+
+<!-- You can add more home page content below -->
+{% endblock %}
